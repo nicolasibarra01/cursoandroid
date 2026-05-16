@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ConectaSenior - Curso Gratuito de Android para Adultos Mayores</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            },
+          },
+        },
+      }
+    </script>
+    <style>
+      html {
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      ::selection {
+        background-color: #0d9488;
+        color: white;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
+      .animate-slide-up { animation: slideUp 0.6s ease-out forwards; }
+    </style>
+  </head>
+  <body class="font-sans antialiased">
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-transparent">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 sm:h-20">
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 bg-teal-700 rounded-lg flex items-center justify-center">
+              <i data-lucide="smartphone" class="w-5 h-5 text-white"></i>
+            </div>
+            <span id="nav-brand" class="font-bold text-lg transition-colors text-white">ConectaSenior</span>
+          </div>
+          <div class="hidden md:flex items-center gap-8">
+            <a href="#curso" id="nav-link-1" class="text-sm font-medium transition-colors hover:text-teal-600 text-white/90">El Curso</a>
+            <a href="#temario" id="nav-link-2" class="text-sm font-medium transition-colors hover:text-teal-600 text-white/90">Temario</a>
+            <a href="#registro" id="nav-link-3" class="text-sm font-medium transition-colors hover:text-teal-600 text-white/90">Regístrate</a>
+            <a href="curso.html" class="bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-all inline-flex items-center gap-1.5">
+              <i data-lucide="play-circle" class="w-4 h-4"></i>
+              Iniciar curso
+            </a>
+          </div>
+          <button id="menu-toggle" class="md:hidden p-2 rounded-lg text-white">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </div>
+      <!-- Mobile menu -->
+      <div id="mobile-menu" class="md:hidden hidden bg-white border-t shadow-lg">
+        <div class="px-4 py-4 space-y-3">
+          <a href="#curso" class="mobile-link block w-full text-left text-gray-700 font-medium py-2 px-3 rounded-lg hover:bg-gray-50">El Curso</a>
+          <a href="#temario" class="mobile-link block w-full text-left text-gray-700 font-medium py-2 px-3 rounded-lg hover:bg-gray-50">Temario</a>
+          <a href="#registro" class="mobile-link block w-full text-left text-gray-700 font-medium py-2 px-3 rounded-lg hover:bg-gray-50">Regístrate</a>
+          <a href="curso.html" class="block w-full text-left text-white font-semibold py-2.5 px-3 rounded-lg bg-teal-700 hover:bg-teal-800 text-center">Iniciar curso</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="relative min-h-screen flex items-center overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-900"></div>
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-20 left-10 w-72 h-72 bg-teal-400 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-20 right-10 w-96 h-96 bg-emerald-400 rounded-full blur-3xl"></div>
+      </div>
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 sm:py-40 w-full">
+        <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          <div class="text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2 mb-8">
+              <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+              <span class="text-emerald-200 text-sm font-medium">Curso 100% gratuito</span>
+            </div>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
+              Domina tu
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-teal-200"> teléfono Android</span>
+            </h1>
+            <p class="text-lg sm:text-xl text-teal-100/80 mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Aprende a usar tu smartphone con confianza. Videollamadas, mensajes, fotos y mucho más. Sin prisas, con paciencia y dedicación.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+              <a href="curso.html" class="bg-white text-teal-800 font-bold px-8 py-4 rounded-xl hover:bg-gray-50 transition-all shadow-xl shadow-black/20 text-base text-center inline-flex items-center justify-center gap-2">
+                <i data-lucide="play-circle" class="w-5 h-5"></i>
+                Iniciar curso
+              </a>
+              <a href="#registro" class="border-2 border-white/30 text-white font-semibold px-8 py-4 rounded-xl hover:bg-white/10 transition-all text-base text-center">Quiero inscribirme</a>
+              <a href="#curso" class="border-2 border-white/30 text-white font-semibold px-8 py-4 rounded-xl hover:bg-white/10 transition-all text-base text-center">Conocer más</a>
+            </div>
+            <div class="flex items-center gap-6 mt-10 justify-center lg:justify-start text-white/70 text-sm">
+              <div class="flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+                <span>8 sesiones</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>Grupos reducidos</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="heart" class="w-4 h-4"></i>
+                <span>Sin costo</span>
+              </div>
+            </div>
+          </div>
+          <div class="relative flex justify-center lg:justify-end">
+            <div class="relative w-full max-w-md">
+              <div class="absolute -inset-4 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 rounded-3xl blur-2xl"></div>
+              <img
+                src="https://images.pexels.com/photos/7681109/pexels-photo-7681109.jpeg?auto=compress&cs=tinysrgb&w=600"
+                alt="Persona mayor realizando una videollamada en su teléfono"
+                class="relative rounded-2xl shadow-2xl w-full object-cover aspect-[4/5]"
+              />
+              <div class="absolute -bottom-4 -left-4 bg-white rounded-xl shadow-lg p-4 flex items-center gap-3">
+                <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                  <i data-lucide="video" class="w-5 h-5 text-emerald-600"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-gray-900">Videollamadas</p>
+                  <p class="text-xs text-gray-500">Aprende paso a paso</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+        <i data-lucide="chevron-down" class="w-6 h-6 text-white/50"></i>
+      </div>
+    </section>
+
+    <!-- About Course -->
+    <section id="curso" class="py-20 sm:py-28 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <span class="inline-block text-teal-700 font-semibold text-sm tracking-wide uppercase mb-3">Lo que aprenderás</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Todo lo que necesitas para disfrutar tu teléfono</h2>
+          <p class="text-gray-600 text-lg leading-relaxed">
+            Nuestro curso está diseñado especialmente para personas adultas mayores, con explicaciones claras, ritmo pausado y acompañamiento personalizado.
+          </p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <!-- Feature 1 -->
+          <div class="group bg-gray-50 hover:bg-teal-50 rounded-2xl p-6 sm:p-8 transition-all duration-300 hover:shadow-lg hover:shadow-teal-100 border border-transparent hover:border-teal-200">
+            <div class="w-12 h-12 bg-teal-100 group-hover:bg-teal-200 rounded-xl flex items-center justify-center text-teal-700 mb-5 transition-colors">
+              <i data-lucide="video" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Videollamadas</h3>
+            <p class="text-gray-600 leading-relaxed">Conecta con tu familia usando WhatsApp, Zoom o Google Meet.</p>
+          </div>
+          <!-- Feature 2 -->
+          <div class="group bg-gray-50 hover:bg-teal-50 rounded-2xl p-6 sm:p-8 transition-all duration-300 hover:shadow-lg hover:shadow-teal-100 border border-transparent hover:border-teal-200">
+            <div class="w-12 h-12 bg-teal-100 group-hover:bg-teal-200 rounded-xl flex items-center justify-center text-teal-700 mb-5 transition-colors">
+              <i data-lucide="message-square" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Mensajes y chats</h3>
+            <p class="text-gray-600 leading-relaxed">Envía mensajes, fotos y audios por WhatsApp y SMS.</p>
+          </div>
+          <!-- Feature 3 -->
+          <div class="group bg-gray-50 hover:bg-teal-50 rounded-2xl p-6 sm:p-8 transition-all duration-300 hover:shadow-lg hover:shadow-teal-100 border border-transparent hover:border-teal-200">
+            <div class="w-12 h-12 bg-teal-100 group-hover:bg-teal-200 rounded-xl flex items-center justify-center text-teal-700 mb-5 transition-colors">
+              <i data-lucide="camera" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Fotos y cámara</h3>
+            <p class="text-gray-600 leading-relaxed">Toma fotos, graba videos y compártelos con tus seres queridos.</p>
+          </div>
+          <!-- Feature 4 -->
+          <div class="group bg-gray-50 hover:bg-teal-50 rounded-2xl p-6 sm:p-8 transition-all duration-300 hover:shadow-lg hover:shadow-teal-100 border border-transparent hover:border-teal-200">
+            <div class="w-12 h-12 bg-teal-100 group-hover:bg-teal-200 rounded-xl flex items-center justify-center text-teal-700 mb-5 transition-colors">
+              <i data-lucide="map-pin" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Mapas y ubicación</h3>
+            <p class="text-gray-600 leading-relaxed">Usa Google Maps para llegar a cualquier lugar con confianza.</p>
+          </div>
+          <!-- Feature 5 -->
+          <div class="group bg-gray-50 hover:bg-teal-50 rounded-2xl p-6 sm:p-8 transition-all duration-300 hover:shadow-lg hover:shadow-teal-100 border border-transparent hover:border-teal-200">
+            <div class="w-12 h-12 bg-teal-100 group-hover:bg-teal-200 rounded-xl flex items-center justify-center text-teal-700 mb-5 transition-colors">
+              <i data-lucide="phone" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Llamadas y contactos</h3>
+            <p class="text-gray-600 leading-relaxed">Guarda contactos, realiza llamadas y configura tu teléfono.</p>
+          </div>
+          <!-- Feature 6 -->
+          <div class="group bg-gray-50 hover:bg-teal-50 rounded-2xl p-6 sm:p-8 transition-all duration-300 hover:shadow-lg hover:shadow-teal-100 border border-transparent hover:border-teal-200">
+            <div class="w-12 h-12 bg-teal-100 group-hover:bg-teal-200 rounded-xl flex items-center justify-center text-teal-700 mb-5 transition-colors">
+              <i data-lucide="shield" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Seguridad</h3>
+            <p class="text-gray-600 leading-relaxed">Protege tu información y evita estafas y fraudes en línea.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Syllabus -->
+    <section id="temario" class="py-20 sm:py-28 bg-gray-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <span class="inline-block text-teal-700 font-semibold text-sm tracking-wide uppercase mb-3">Programa del curso</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">8 sesiones para dominar tu Android</h2>
+          <p class="text-gray-600 text-lg leading-relaxed">
+            Cada sesión dura 1 hora y media. Sin prisas, con tiempo suficiente para practicar y resolver dudas.
+          </p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Session 1 -->
+          <div class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-teal-200 hover:shadow-lg hover:shadow-teal-50 transition-all duration-300 group">
+            <div class="text-3xl font-black text-teal-200 group-hover:text-teal-300 transition-colors mb-3">01</div>
+            <h3 class="text-base font-bold text-gray-900 mb-3">Conociendo tu teléfono</h3>
+            <ul class="space-y-1.5">
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Encender y apagar</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Pantalla y botones</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Configuración básica</li>
+            </ul>
+          </div>
+          <!-- Session 2 -->
+          <div class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-teal-200 hover:shadow-lg hover:shadow-teal-50 transition-all duration-300 group">
+            <div class="text-3xl font-black text-teal-200 group-hover:text-teal-300 transition-colors mb-3">02</div>
+            <h3 class="text-base font-bold text-gray-900 mb-3">Llamadas y contactos</h3>
+            <ul class="space-y-1.5">
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Agregar contactos</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Hacer y recibir llamadas</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Ajustar volumen</li>
+            </ul>
+          </div>
+          <!-- Session 3 -->
+          <div class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-teal-200 hover:shadow-lg hover:shadow-teal-50 transition-all duration-300 group">
+            <div class="text-3xl font-black text-teal-200 group-hover:text-teal-300 transition-colors mb-3">03</div>
+            <h3 class="text-base font-bold text-gray-900 mb-3">Mensajes y WhatsApp</h3>
+            <ul class="space-y-1.5">
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Enviar mensajes</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Audios y emojis</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Crear grupos</li>
+            </ul>
+          </div>
+          <!-- Session 4 -->
+          <div class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-teal-200 hover:shadow-lg hover:shadow-teal-50 transition-all duration-300 group">
+            <div class="text-3xl font-black text-teal-200 group-hover:text-teal-300 transition-colors mb-3">04</div>
+            <h3 class="text-base font-bold text-gray-900 mb-3">Videollamadas</h3>
+            <ul class="space-y-1.5">
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>WhatsApp video</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Zoom básico</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Google Meet</li>
+            </ul>
+          </div>
+          <!-- Session 5 -->
+          <div class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-teal-200 hover:shadow-lg hover:shadow-teal-50 transition-all duration-300 group">
+            <div class="text-3xl font-black text-teal-200 group-hover:text-teal-300 transition-colors mb-3">05</div>
+            <h3 class="text-base font-bold text-gray-900 mb-3">Cámara y fotos</h3>
+            <ul class="space-y-1.5">
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Tomar fotos</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Grabar videos</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Galería y álbumes</li>
+            </ul>
+          </div>
+          <!-- Session 6 -->
+          <div class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-teal-200 hover:shadow-lg hover:shadow-teal-50 transition-all duration-300 group">
+            <div class="text-3xl font-black text-teal-200 group-hover:text-teal-300 transition-colors mb-3">06</div>
+            <h3 class="text-base font-bold text-gray-900 mb-3">Internet y búsquedas</h3>
+            <ul class="space-y-1.5">
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Navegador Chrome</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Buscar información</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Leer noticias</li>
+            </ul>
+          </div>
+          <!-- Session 7 -->
+          <div class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-teal-200 hover:shadow-lg hover:shadow-teal-50 transition-all duration-300 group">
+            <div class="text-3xl font-black text-teal-200 group-hover:text-teal-300 transition-colors mb-3">07</div>
+            <h3 class="text-base font-bold text-gray-900 mb-3">Mapas y ubicación</h3>
+            <ul class="space-y-1.5">
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Google Maps</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Rutas y direcciones</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Compartir ubicación</li>
+            </ul>
+          </div>
+          <!-- Session 8 -->
+          <div class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-teal-200 hover:shadow-lg hover:shadow-teal-50 transition-all duration-300 group">
+            <div class="text-3xl font-black text-teal-200 group-hover:text-teal-300 transition-colors mb-3">08</div>
+            <h3 class="text-base font-bold text-gray-900 mb-3">Seguridad y resumen</h3>
+            <ul class="space-y-1.5">
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Contraseñas seguras</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Evitar estafas</li>
+              <li class="flex items-start gap-2 text-sm text-gray-600"><span class="w-1.5 h-1.5 bg-teal-400 rounded-full mt-1.5 shrink-0"></span>Repaso general</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-20 sm:py-28 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <span class="inline-block text-teal-700 font-semibold text-sm tracking-wide uppercase mb-3">Testimonios</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Lo que dicen nuestros alumnos</h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8">
+          <!-- Testimonial 1 -->
+          <div class="bg-gray-50 rounded-2xl p-8 border border-gray-100">
+            <div class="flex items-center gap-1 mb-4">
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            </div>
+            <p class="text-gray-700 leading-relaxed mb-6 italic">"Ahora puedo videollamar a mis nietos que viven lejos. Me siento más cerca de ellos gracias a este curso."</p>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center text-teal-700 font-bold text-sm">C</div>
+              <div>
+                <p class="font-semibold text-gray-900 text-sm">Carmen R.</p>
+                <p class="text-gray-500 text-xs">72 años</p>
+              </div>
+            </div>
+          </div>
+          <!-- Testimonial 2 -->
+          <div class="bg-gray-50 rounded-2xl p-8 border border-gray-100">
+            <div class="flex items-center gap-1 mb-4">
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            </div>
+            <p class="text-gray-700 leading-relaxed mb-6 italic">"Ya no le tengo miedo al teléfono. Aprendí a usar WhatsApp y hasta les mando fotos a mis amigos."</p>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center text-teal-700 font-bold text-sm">R</div>
+              <div>
+                <p class="font-semibold text-gray-900 text-sm">Roberto M.</p>
+                <p class="text-gray-500 text-xs">68 años</p>
+              </div>
+            </div>
+          </div>
+          <!-- Testimonial 3 -->
+          <div class="bg-gray-50 rounded-2xl p-8 border border-gray-100">
+            <div class="flex items-center gap-1 mb-4">
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            </div>
+            <p class="text-gray-700 leading-relaxed mb-6 italic">"Los maestros tienen mucha paciencia. Nunca me sentí apurada y siempre resolvieron mis dudas."</p>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center text-teal-700 font-bold text-sm">L</div>
+              <div>
+                <p class="font-semibold text-gray-900 text-sm">Luz E.</p>
+                <p class="text-gray-500 text-xs">75 años</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Registration -->
+    <section id="registro" class="py-20 sm:py-28 bg-gradient-to-br from-teal-800 via-teal-900 to-emerald-900 relative overflow-hidden">
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-emerald-400 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 w-72 h-72 bg-teal-400 rounded-full blur-3xl"></div>
+      </div>
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          <div class="text-center lg:text-left">
+            <span class="inline-block text-emerald-300 font-semibold text-sm tracking-wide uppercase mb-3">Registro abierto</span>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Inscríbete ahora, es gratis</h2>
+            <p class="text-teal-100/70 text-lg leading-relaxed mb-8">
+              Completa el formulario y te contactaremos con la fecha de inicio y todos los detalles del curso. Las plazas son limitadas.
+            </p>
+            <div class="space-y-4">
+              <div class="flex items-center gap-3 text-teal-100/80">
+                <div class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-emerald-300">
+                  <i data-lucide="book-open" class="w-5 h-5"></i>
+                </div>
+                <span class="text-sm">8 sesiones de hora y media cada una</span>
+              </div>
+              <div class="flex items-center gap-3 text-teal-100/80">
+                <div class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-emerald-300">
+                  <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+                <span class="text-sm">Grupos de máximo 12 personas</span>
+              </div>
+              <div class="flex items-center gap-3 text-teal-100/80">
+                <div class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-emerald-300">
+                  <i data-lucide="heart" class="w-5 h-5"></i>
+                </div>
+                <span class="text-sm">Totalmente gratuito, sin costo oculto</span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8">
+            <h3 class="text-xl font-bold text-gray-900 mb-6 text-center">Formulario de registro</h3>
+            <form id="registration-form" class="space-y-5">
+              <div>
+                <label for="nombre" class="block text-sm font-semibold text-gray-700 mb-1.5">Nombre completo</label>
+                <input type="text" id="nombre" name="nombre" required placeholder="Ej: María García López"
+                  class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all text-base" />
+              </div>
+              <div>
+                <label for="correo" class="block text-sm font-semibold text-gray-700 mb-1.5">Correo electrónico</label>
+                <input type="email" id="correo" name="correo" required placeholder="Ej: maria@correo.com"
+                  class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all text-base" />
+              </div>
+              <div>
+                <label for="telefono" class="block text-sm font-semibold text-gray-700 mb-1.5">Teléfono</label>
+                <input type="tel" id="telefono" name="telefono" required placeholder="Ej: 55 1234 5678"
+                  class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all text-base" />
+              </div>
+              <div>
+                <label for="ocupacion" class="block text-sm font-semibold text-gray-700 mb-1.5">Ocupación</label>
+                <select id="ocupacion" name="ocupacion" required
+                  class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all text-base">
+                  <option value="">Selecciona tu ocupación</option>
+                  <option value="Jubilado/a">Jubilado/a</option>
+                  <option value="Pensionado/a">Pensionado/a</option>
+                  <option value="Hogar">Ama/o de casa</option>
+                  <option value="Empleado/a">Empleado/a</option>
+                  <option value="Independiente">Trabajo independiente</option>
+                  <option value="Otro">Otro</option>
+                </select>
+              </div>
+              <div id="form-error" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm"></div>
+              <button type="submit" id="submit-btn"
+                class="w-full flex items-center justify-center gap-2 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-200 shadow-lg shadow-teal-700/25 hover:shadow-teal-800/30 text-base">
+                <i data-lucide="send" class="w-5 h-5"></i>
+                Registrarme al curso
+              </button>
+            </form>
+            <!-- Success state -->
+            <div id="form-success" class="hidden text-center py-12 px-6">
+              <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 mb-6">
+                <i data-lucide="check-circle" class="w-8 h-8 text-emerald-600"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-900 mb-2">Registro exitoso</h3>
+              <p class="text-gray-600 mb-6">Te has registrado correctamente. Te contactaremos pronto con los detalles del curso.</p>
+              <button id="register-another" class="text-teal-700 font-semibold hover:text-teal-800 transition-colors underline underline-offset-2">
+                Registrar otra persona
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-teal-700 rounded-lg flex items-center justify-center">
+              <i data-lucide="smartphone" class="w-4 h-4 text-white"></i>
+            </div>
+            <span class="font-bold text-white">ConectaSenior</span>
+          </div>
+          <p class="text-sm text-center sm:text-right">Curso gratuito para el manejo de teléfonos Android para adultos mayores.</p>
+        </div>
+        <div class="border-t border-gray-800 mt-8 pt-8 text-center text-sm">
+          <p>ConectaSenior. Hecho con dedicación para nuestra comunidad.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Initialize Lucide icons
+      lucide.createIcons();
+
+      // Supabase client
+      const SUPABASE_URL = 'https://viehmbkbnfvkvkeorhrj.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZpZWhtYmtibmZ2a3ZrZW9yaHJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3OTQ2ODEsImV4cCI6MjA5NDM3MDY4MX0.GsXUE1Xe2_KvF-qMhCNmbxb9jNtH1NIUeS-vUtNsUeI';
+      const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      // Navbar scroll effect
+      const navbar = document.getElementById('navbar');
+      const navBrand = document.getElementById('nav-brand');
+      const navLinks = document.querySelectorAll('[id^="nav-link-"]');
+      const menuToggle = document.getElementById('menu-toggle');
+      const mobileMenu = document.getElementById('mobile-menu');
+
+      window.addEventListener('scroll', () => {
+        const scrolled = window.scrollY > 20;
+        navbar.classList.toggle('bg-white/95', scrolled);
+        navbar.classList.toggle('backdrop-blur-md', scrolled);
+        navbar.classList.toggle('shadow-sm', scrolled);
+        navbar.classList.toggle('bg-transparent', !scrolled);
+        navBrand.classList.toggle('text-gray-900', scrolled);
+        navBrand.classList.toggle('text-white', !scrolled);
+        navLinks.forEach(link => {
+          link.classList.toggle('text-gray-600', scrolled);
+          link.classList.toggle('text-white/90', !scrolled);
+        });
+        menuToggle.classList.toggle('text-gray-700', scrolled);
+        menuToggle.classList.toggle('text-white', !scrolled);
+      });
+
+      // Mobile menu toggle
+      menuToggle.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.mobile-link').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+        });
+      });
+
+      // Registration form
+      const form = document.getElementById('registration-form');
+      const formError = document.getElementById('form-error');
+      const formSuccess = document.getElementById('form-success');
+      const submitBtn = document.getElementById('submit-btn');
+      const registerAnother = document.getElementById('register-another');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        formError.classList.add('hidden');
+
+        const formData = {
+          nombre: form.nombre.value,
+          correo: form.correo.value,
+          telefono: form.telefono.value,
+          ocupacion: form.ocupacion.value,
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<svg class="w-5 h-5 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Registrando...';
+
+        const { error } = await supabase.from('registrations').insert([formData]);
+
+        if (error) {
+          if (error.code === '23505') {
+            formError.textContent = 'Este correo ya se encuentra registrado.';
+          } else {
+            formError.textContent = 'Ocurrió un error. Intenta de nuevo.';
+          }
+          formError.classList.remove('hidden');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i data-lucide="send" class="w-5 h-5"></i> Registrarme al curso';
+          lucide.createIcons();
+          return;
+        }
+
+        form.classList.add('hidden');
+        formSuccess.classList.remove('hidden');
+        lucide.createIcons();
+      });
+
+      registerAnother.addEventListener('click', () => {
+        form.reset();
+        form.classList.remove('hidden');
+        formSuccess.classList.add('hidden');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i data-lucide="send" class="w-5 h-5"></i> Registrarme al curso';
+        lucide.createIcons();
+      });
+    </script>
+  </body>
+</html>

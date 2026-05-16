@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ConectaSenior - Configura tu Teléfono Android</title>
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            },
+          },
+        },
+      }
+    </script>
+    <style>
+      html {
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      ::selection {
+        background-color: #0d9488;
+        color: white;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
+      .animate-slide-up { animation: slideUp 0.6s ease-out forwards; }
+      .step-card {
+        transition: all 0.3s ease;
+      }
+      .step-card:hover {
+        transform: translateY(-2px);
+      }
+      .step-number {
+        transition: all 0.3s ease;
+      }
+      .step-card:hover .step-number {
+        transform: scale(1.1);
+      }
+      .progress-bar {
+        transition: width 0.5s ease;
+      }
+      .check-item input:checked + span {
+        text-decoration: line-through;
+        color: #9ca3af;
+      }
+    </style>
+  </head>
+  <body class="font-sans antialiased bg-gray-50">
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-900 relative overflow-hidden">
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-20 left-10 w-72 h-72 bg-teal-400 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-20 right-10 w-96 h-96 bg-emerald-400 rounded-full blur-3xl"></div>
+      </div>
+      <div class="relative z-10 w-full max-w-md mx-4">
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center justify-center w-16 h-16 bg-teal-700 rounded-2xl mb-4 shadow-lg">
+            <i data-lucide="smartphone" class="w-8 h-8 text-white"></i>
+          </div>
+          <h1 class="text-3xl font-bold text-white mb-2">ConectaSenior</h1>
+          <p class="text-teal-100/70">Ingresa tu correo para acceder al curso</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8">
+          <form id="login-form" class="space-y-5">
+            <div>
+              <label for="login-email" class="block text-sm font-semibold text-gray-700 mb-1.5">Correo electrónico</label>
+              <input type="email" id="login-email" required placeholder="Ej: maria@correo.com"
+                class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all text-base" />
+            </div>
+            <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm"></div>
+            <button type="submit" id="login-btn"
+              class="w-full flex items-center justify-center gap-2 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-200 shadow-lg shadow-teal-700/25 text-base">
+              <i data-lucide="log-in" class="w-5 h-5"></i>
+              Iniciar curso
+            </button>
+          </form>
+          <div class="mt-5 text-center">
+            <a href="index.html" class="text-sm text-teal-700 hover:text-teal-800 font-medium transition-colors">
+              Volver a la pagina principal
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Course Screen -->
+    <div id="course-screen" class="hidden">
+
+      <!-- Navbar -->
+      <nav class="bg-white border-b border-gray-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between h-16 sm:h-20">
+            <div class="flex items-center gap-2">
+              <div class="w-9 h-9 bg-teal-700 rounded-lg flex items-center justify-center">
+                <i data-lucide="smartphone" class="w-5 h-5 text-white"></i>
+              </div>
+              <span class="font-bold text-lg text-gray-900">ConectaSenior</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <span id="user-name" class="hidden sm:inline text-sm font-medium text-gray-600"></span>
+              <button id="logout-btn" class="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-red-600 transition-colors">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Salir</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Welcome Header -->
+      <div class="bg-gradient-to-r from-teal-800 to-emerald-800 text-white py-10 sm:py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-3xl">
+            <p class="text-emerald-200 text-sm font-semibold uppercase tracking-wide mb-2">Curso de Android</p>
+            <h1 class="text-3xl sm:text-4xl font-bold mb-3">Configura tu telefono Android paso a paso</h1>
+            <p class="text-teal-100/70 text-lg leading-relaxed">Sigue cada paso a tu propio ritmo. Marca los que ya hayas completado y avanza con confianza.</p>
+          </div>
+          <!-- Progress -->
+          <div class="mt-8 max-w-xl">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-medium text-teal-100">Progreso general</span>
+              <span id="progress-text" class="text-sm font-bold text-emerald-300">0 de 10 pasos</span>
+            </div>
+            <div class="w-full bg-white/10 rounded-full h-3">
+              <div id="progress-fill" class="progress-bar bg-emerald-400 h-3 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Steps -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+
+        <!-- Step 1 -->
+        <div class="step-card bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-teal-200 mb-6 overflow-hidden" data-step="1">
+          <div class="p-6 sm:p-8">
+            <div class="flex items-start gap-4 sm:gap-6">
+              <div class="step-number w-12 h-12 sm:w-14 sm:h-14 bg-teal-100 text-teal-700 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl shrink-0">1</div>
+              <div class="flex-1 min-w-0">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3">Encender tu telefono</h2>
+                <p class="text-gray-600 leading-relaxed mb-4">Este es el primer paso para comenzar a usar tu telefono Android. Ubica el boton de encendido, que generalmente esta en el lado derecho del telefono.</p>
+                <div class="space-y-3">
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Mantén presionado el boton de encendido (lado derecho) durante 3 segundos hasta que vibre o aparezca el logo</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Espera a que aparezca la pantalla de inicio con la hora y fecha</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Si te pide un patron o PIN, dibuja el patron o escribe el numero que configuraste</span>
+                  </div>
+                </div>
+                <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4">
+                  <div class="flex items-start gap-2">
+                    <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
+                    <p class="text-sm text-amber-800">Si tu telefono no enciende, asegurate de que tenga bateria. Conectalo al cargador y espera 10 minutos antes de intentar de nuevo.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-teal-200 mb-6 overflow-hidden" data-step="2">
+          <div class="p-6 sm:p-8">
+            <div class="flex items-start gap-4 sm:gap-6">
+              <div class="step-number w-12 h-12 sm:w-14 sm:h-14 bg-teal-100 text-teal-700 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl shrink-0">2</div>
+              <div class="flex-1 min-w-0">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3">Conectar a una red Wi-Fi</h2>
+                <p class="text-gray-600 leading-relaxed mb-4">Para usar internet en tu telefono, necesitas conectarte a una red Wi-Fi. Esto te permitira usar WhatsApp, navegar y hacer videollamadas.</p>
+                <div class="space-y-3">
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Desliza tu dedo desde la parte superior de la pantalla hacia abajo para abrir el panel de notificaciones</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Toca el icono de Wi-Fi (parece un abanico con rayas) y mantenlo presionado para abrir la configuracion</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Selecciona el nombre de tu red Wi-Fi de la lista que aparece</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Escribe la contrasena de tu red Wi-Fi y toca "Conectar"</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Espera a que diga "Conectado" debajo del nombre de la red</span>
+                  </div>
+                </div>
+                <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4">
+                  <div class="flex items-start gap-2">
+                    <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
+                    <p class="text-sm text-amber-800">La contrasena de Wi-Fi suele estar en una etiqueta pegada al router (el aparato de internet). Si no la encuentras, pregunta a alguien de tu familia.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-teal-200 mb-6 overflow-hidden" data-step="3">
+          <div class="p-6 sm:p-8">
+            <div class="flex items-start gap-4 sm:gap-6">
+              <div class="step-number w-12 h-12 sm:w-14 sm:h-14 bg-teal-100 text-teal-700 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl shrink-0">3</div>
+              <div class="flex-1 min-w-0">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3">Configurar tu cuenta de Google</h2>
+                <p class="text-gray-600 leading-relaxed mb-4">La cuenta de Google te permite descargar aplicaciones, guardar tus contactos y usar servicios como Gmail y Google Maps.</p>
+                <div class="space-y-3">
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Abre "Configuracion" (el icono de engranaje) en tu telefono</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Busca "Cuentas y respaldo" o "Usuarios y cuentas" y toca ahi</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Toca "Agregar cuenta" y selecciona "Google"</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Si ya tienes una cuenta de Google, escribe tu correo y contrasena. Si no, selecciona "Crear cuenta nueva" y sigue los pasos</span>
+                  </div>
+                </div>
+                <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4">
+                  <div class="flex items-start gap-2">
+                    <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
+                    <p class="text-sm text-amber-800">Si no tienes una cuenta de Google, no te preocupes. Puedes crear una gratis. Solo necesitas pensar en una direccion de correo (como tu.nombre@gmail.com) y una contrasena que recuerdes facil.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step-card bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-teal-200 mb-6 overflow-hidden" data-step="4">
+          <div class="p-6 sm:p-8">
+            <div class="flex items-start gap-4 sm:gap-6">
+              <div class="step-number w-12 h-12 sm:w-14 sm:h-14 bg-teal-100 text-teal-700 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl shrink-0">4</div>
+              <div class="flex-1 min-w-0">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3">Ajustar fecha, hora e idioma</h2>
+                <p class="text-gray-600 leading-relaxed mb-4">Es importante que tu telefono tenga la fecha y hora correctas para que las aplicaciones funcionen bien.</p>
+                <div class="space-y-3">
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Ve a "Configuracion" y busca "Sistema" o "Administracion general"</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Toca "Fecha y hora" y activa la opcion "Fecha y hora automaticas" para que se ajusten solas</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">En "Zona horaria", selecciona la de tu pais (por ejemplo, GMT-6 para Mexico centro)</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Verifica que el idioma este en "Espanol" en Configuracion > Sistema > Idiomas</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="step-card bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-teal-200 mb-6 overflow-hidden" data-step="5">
+          <div class="p-6 sm:p-8">
+            <div class="flex items-start gap-4 sm:gap-6">
+              <div class="step-number w-12 h-12 sm:w-14 sm:h-14 bg-teal-100 text-teal-700 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl shrink-0">5</div>
+              <div class="flex-1 min-w-0">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3">Instalar WhatsApp</h2>
+                <p class="text-gray-600 leading-relaxed mb-4">WhatsApp es la aplicacion mas usada para enviar mensajes, hacer llamadas y videollamadas. Aqui aprenderas a instalarla.</p>
+                <div class="space-y-3">
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Abre la aplicacion "Play Store" (tiene un icono de un triangulo de colores)</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">En la barra de busqueda (la lupa arriba), escribe "WhatsApp" y busca</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Toca la aplicacion que dice "WhatsApp Messenger" y luego el boton verde "Instalar"</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Espera a que se descargue e instala. Cuando termine, toca "Abrir"</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Acepta los terminos, ingresa tu numero de telefono y verifica con el codigo que te llega por SMS</span>
+                  </div>
+                </div>
+                <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4">
+                  <div class="flex items-start gap-2">
+                    <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
+                    <p class="text-sm text-amber-800">Asegurate de tener tu telefono cerca cuando verifiques WhatsApp, porque te enviaran un codigo por SMS. Si no llega en 60 segundos, puedes pedir que te llamen para dictartelo.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="step-card bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-teal-200 mb-6 overflow-hidden" data-step="6">
+          <div class="p-6 sm:p-8">
+            <div class="flex items-start gap-4 sm:gap-6">
+              <div class="step-number w-12 h-12 sm:w-14 sm:h-14 bg-teal-100 text-teal-700 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl shrink-0">6</div>
+              <div class="flex-1 min-w-0">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3">Agregar contactos</h2>
+                <p class="text-gray-600 leading-relaxed mb-4">Guardar los numeros de tus familiares y amigos te permitira llamarles y enviarles mensajes facilmente.</p>
+                <div class="space-y-3">
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Abre la aplicacion "Contactos" o "Telefono" en tu pantalla principal</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Toca el signo "+" o "Agregar contacto" (generalmente esta abajo a la derecha)</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Escribe el nombre de la persona y su numero de telefono</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Toca "Guardar" o el icono de la palomita. El contacto quedara guardado</span>
+                  </div>
+                </div>
+                <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4">
+                  <div class="flex items-start gap-2">
+                    <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
+                    <p class="text-sm text-amber-800">Empieza guardando los numeros de las personas que mas llamas: tus hijos, nietos o amigos cercanos. Asi los tendras a la mano cuando los necesites.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 7 -->
+        <div class="step-card bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-teal-200 mb-6 overflow-hidden" data-step="7">
+          <div class="p-6 sm:p-8">
+            <div class="flex items-start gap-4 sm:gap-6">
+              <div class="step-number w-12 h-12 sm:w-14 sm:h-14 bg-teal-100 text-teal-700 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl shrink-0">7</div>
+              <div class="flex-1 min-w-0">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3">Ajustar el volumen y el tono de llamada</h2>
+                <p class="text-gray-600 leading-relaxed mb-4">Configura el volumen para que puedas escuchar bien cuando te llamen y ajusta el tono a tu gusto.</p>
+                <div class="space-y-3">
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Presiona los botones de volumen en el lado de tu telefono. El de arriba sube y el de abajo baja</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Toca el icono de tres puntos o engranaje que aparece en la ventana de volumen para ver mas opciones</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Ajusta el "Volumen de llamada" a un nivel alto para que escuches cuando te llamen</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Para cambiar el tono, ve a Configuracion > Sonido y vibracion > Tono de llamada del telefono</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 8 -->
+        <div class="step-card bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-teal-200 mb-6 overflow-hidden" data-step="8">
+          <div class="p-6 sm:p-8">
+            <div class="flex items-start gap-4 sm:gap-6">
+              <div class="step-number w-12 h-12 sm:w-14 sm:h-14 bg-teal-100 text-teal-700 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl shrink-0">8</div>
+              <div class="flex-1 min-w-0">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3">Hacer y recibir llamadas</h2>
+                <p class="text-gray-600 leading-relaxed mb-4">Ahora que tienes contactos guardados, aprenderas a hacer llamadas y contestar cuando alguien te llame.</p>
+                <div class="space-y-3">
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Abre la aplicacion "Telefono" (icono verde con un auricular)</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Para llamar a un contacto, toca la pestana "Contactos" y busca el nombre. Toca el nombre y luego el icono del telefono</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Para marcar un numero directamente, toca el teclado numerico y escribe el numero, luego toca el boton verde de llamar</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Cuando te llamen, desliza el boton verde hacia la derecha para contestar. Para colgar, toca el boton rojo</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Para rechazar una llamada, desliza el boton rojo hacia la izquierda</span>
+                  </div>
+                </div>
+                <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4">
+                  <div class="flex items-start gap-2">
+                    <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
+                    <p class="text-sm text-amber-800">Practica llamando a un familiar cercano. Diles que estas aprendiendo a usar el telefono y pideles que te llamen de vuelta para practicar a contestar.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 9 -->
+        <div class="step-card bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-teal-200 mb-6 overflow-hidden" data-step="9">
+          <div class="p-6 sm:p-8">
+            <div class="flex items-start gap-4 sm:gap-6">
+              <div class="step-number w-12 h-12 sm:w-14 sm:h-14 bg-teal-100 text-teal-700 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl shrink-0">9</div>
+              <div class="flex-1 min-w-0">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3">Hacer videollamadas por WhatsApp</h2>
+                <p class="text-gray-600 leading-relaxed mb-4">Las videollamadas te permiten ver a la persona con la que hablas. Es la mejor forma de sentirte cerca de tu familia.</p>
+                <div class="space-y-3">
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Abre WhatsApp y toca el chat de la persona a la que quieres videollamar</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Toca el icono de la camara de video (arriba a la derecha) para iniciar la videollamada</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Espera a que la otra persona conteste. Veras tu cara en un cuadrito pequeno y la de ella en la pantalla grande</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Para colgar, toca el boton rojo de telefono. Si quieres silenciar tu microfono, toca el icono del microfono</span>
+                  </div>
+                </div>
+                <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4">
+                  <div class="flex items-start gap-2">
+                    <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
+                    <p class="text-sm text-amber-800">Para una buena videollamada, asegurate de estar en un lugar con buena luz y que tu cara se vea bien en la camara. Si la senal es debil, la imagen puede verse borrosa; acercate al router de Wi-Fi.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 10 -->
+        <div class="step-card bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-teal-200 mb-6 overflow-hidden" data-step="10">
+          <div class="p-6 sm:p-8">
+            <div class="flex items-start gap-4 sm:gap-6">
+              <div class="step-number w-12 h-12 sm:w-14 sm:h-14 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl shrink-0">
+                <i data-lucide="check" class="w-7 h-7"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3">Tu telefono esta listo</h2>
+                <p class="text-gray-600 leading-relaxed mb-4">Has completado la configuracion basica de tu telefono Android. Ya puedes hacer llamadas, enviar mensajes y videollamar a tus seres queridos.</p>
+                <div class="space-y-3">
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Verifica que puedes hacer una llamada de voz correctamente</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Verifica que puedes enviar y recibir un mensaje por WhatsApp</span>
+                  </div>
+                  <div class="check-item flex items-start gap-3">
+                    <input type="checkbox" class="step-check mt-1 w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+                    <span class="text-gray-700">Verifica que puedes hacer una videollamada y que la otra persona te ve y escucha</span>
+                  </div>
+                </div>
+                <div class="mt-6 bg-emerald-50 border border-emerald-200 rounded-xl p-5">
+                  <div class="flex items-start gap-3">
+                    <i data-lucide="party-popper" class="w-6 h-6 text-emerald-600 shrink-0 mt-0.5"></i>
+                    <div>
+                      <p class="font-bold text-emerald-800 mb-1">Felicitaciones</p>
+                      <p class="text-sm text-emerald-700">Tu telefono esta configurado y listo para usarse. Recuerda practicar todos los dias para ganar confianza. Si tienes dudas, no dudes en consultar esta guia cuando lo necesites.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <footer class="bg-gray-900 text-gray-400 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 bg-teal-700 rounded-lg flex items-center justify-center">
+                <i data-lucide="smartphone" class="w-4 h-4 text-white"></i>
+              </div>
+              <span class="font-bold text-white">ConectaSenior</span>
+            </div>
+            <p class="text-sm text-center sm:text-right">Curso gratuito para el manejo de telefonos Android para adultos mayores.</p>
+          </div>
+          <div class="border-t border-gray-800 mt-8 pt-8 text-center text-sm">
+            <p>ConectaSenior. Hecho con dedicacion para nuestra comunidad.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      // Initialize Lucide icons
+      lucide.createIcons();
+
+      const SUPABASE_URL = 'https://viehmbkbnfvkvkeorhrj.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZpZWhtYmtibmZ2a3ZrZW9yaHJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3OTQ2ODEsImV4cCI6MjA5NDM3MDY4MX0.GsXUE1Xe2_KvF-qMhCNmbxb9jNtH1NIUeS-vUtNsUeI';
+
+      const loginScreen = document.getElementById('login-screen');
+      const courseScreen = document.getElementById('course-screen');
+      const loginForm = document.getElementById('login-form');
+      const loginError = document.getElementById('login-error');
+      const loginBtn = document.getElementById('login-btn');
+      const userName = document.getElementById('user-name');
+      const logoutBtn = document.getElementById('logout-btn');
+      const progressText = document.getElementById('progress-text');
+      const progressFill = document.getElementById('progress-fill');
+      const stepChecks = document.querySelectorAll('.step-check');
+      const totalSteps = 10;
+
+      // Check if user is already logged in
+      const savedUser = sessionStorage.getItem('conectasenior_user');
+      if (savedUser) {
+        const user = JSON.parse(savedUser);
+        showCourse(user.nombre, user.correo);
+      }
+
+      // Login form
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginError.classList.add('hidden');
+
+        const email = document.getElementById('login-email').value.trim().toLowerCase();
+        if (!email) return;
+
+        loginBtn.disabled = true;
+        loginBtn.innerHTML = '<svg class="w-5 h-5 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Verificando...';
+
+        try {
+          const response = await fetch(`${SUPABASE_URL}/functions/v1/verify-email`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email }),
+          });
+
+          const data = await response.json();
+
+          if (data.registered) {
+            sessionStorage.setItem('conectasenior_user', JSON.stringify({ nombre: data.nombre, correo: data.correo }));
+            showCourse(data.nombre, data.correo);
+          } else {
+            loginError.textContent = 'Este correo no esta registrado. Por favor, registrate primero en nuestra pagina principal.';
+            loginError.classList.remove('hidden');
+            loginBtn.disabled = false;
+            loginBtn.innerHTML = '<i data-lucide="log-in" class="w-5 h-5"></i> Iniciar curso';
+            lucide.createIcons();
+          }
+        } catch {
+          loginError.textContent = 'Error de conexion. Intenta de nuevo.';
+          loginError.classList.remove('hidden');
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = '<i data-lucide="log-in" class="w-5 h-5"></i> Iniciar curso';
+          lucide.createIcons();
+        }
+      });
+
+      // Show course
+      function showCourse(nombre, correo) {
+        loginScreen.classList.add('hidden');
+        courseScreen.classList.remove('hidden');
+        userName.textContent = nombre;
+        loadProgress(correo);
+        lucide.createIcons();
+      }
+
+      // Logout
+      logoutBtn.addEventListener('click', () => {
+        sessionStorage.removeItem('conectasenior_user');
+        localStorage.removeItem('conectasenior_progress');
+        courseScreen.classList.add('hidden');
+        loginScreen.classList.remove('hidden');
+        loginForm.reset();
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = '<i data-lucide="log-in" class="w-5 h-5"></i> Iniciar curso';
+        lucide.createIcons();
+      });
+
+      // Progress tracking
+      function updateProgress() {
+        const checked = document.querySelectorAll('.step-check:checked').length;
+        const totalCheckboxes = stepChecks.length;
+        const stepsCompleted = Math.round((checked / totalCheckboxes) * totalSteps);
+        const percentage = Math.round((checked / totalCheckboxes) * 100);
+
+        progressText.textContent = `${stepsCompleted} de ${totalSteps} pasos`;
+        progressFill.style.width = `${percentage}%`;
+
+        // Save progress
+        const savedUser = sessionStorage.getItem('conectasenior_user');
+        if (savedUser) {
+          const user = JSON.parse(savedUser);
+          const checks = [];
+          stepChecks.forEach(cb => checks.push(cb.checked));
+          localStorage.setItem(`conectasenior_progress_${user.correo}`, JSON.stringify(checks));
+        }
+      }
+
+      function loadProgress(correo) {
+        const saved = localStorage.getItem(`conectasenior_progress_${correo}`);
+        if (saved) {
+          const checks = JSON.parse(saved);
+          stepChecks.forEach((cb, i) => {
+            if (checks[i]) cb.checked = true;
+          });
+        }
+        updateProgress();
+      }
+
+      stepChecks.forEach(cb => {
+        cb.addEventListener('change', updateProgress);
+      });
+    </script>
+  </body>
+</html>
